@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Anuncios | Mi Cuenta</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .item-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .tag { font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: #e2e8f0; }
+    .tag-approved { background: #dcfce7; color: #166534; }
+    .tag-pending { background: #fef3c7; color: #92400e; }
+    .tag-rejected { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width: 900px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+      <h1>Mis Anuncios</h1>
+      <div style="display:flex; gap:0.5rem;">
+        <a href="index.html" class="btn btn-primary">Catálogo</a>
+        <a href="publicar.html" class="btn btn-accent">+ Nuevo Anuncio</a>
+      </div>
+    </div>
+
+    <div id="my-properties"><p>Verifica tu sesión o carga tus anuncios...</p></div>
+  </main>
+
+  <script type="module">
+    import { auth, db } from "./assets/js/firebase-config.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { startPayphoneCheckout } from "./assets/js/payphone-checkout.js";
+
+    const listEl = document.getElementById("my-properties");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        listEl.innerHTML = `<p>Debes iniciar sesión en <a href="publicar.html">Publicar Anuncio</a> para ver tus publicaciones.</p>`;
+        return;
+      }
+
+      const q = query(collection(db, "properties"), where("ownerId", "==", user.uid));
+      const snap = await getDocs(q);
+
+      if (snap.empty) {
+        listEl.innerHTML = "<p>Aún no has publicado inmuebles.</p>";
+        return;
+      }
+
+      listEl.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const p = docSnap.data();
+        const id = docSnap.id;
+        const modClass = p.moderationStatus === "approved"
+          ? "tag-approved"
+          : (p.moderationStatus === "rejected" ? "tag-rejected" : "tag-pending");
+
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div>
+            <strong>${p.title}</strong> <span style="color:var(--muted);">($${Number(p.price).toLocaleString("en-US")})</span><br>
+            <span class="tag ${modClass}">Moderación: ${p.moderationStatus}</span>
+            <span class="tag">Pago: ${p.paymentStatus}</span>
+            ${p.isFeatured ? `<span class="tag" style="background:#fef08a;">Destacado</span>` : ""}
+            ${p.rejectionReason ? `<p style="color:var(--danger);font-size:0.85rem;margin-top:0.35rem;">Motivo: ${p.rejectionReason}</p>` : ""}
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            ${p.paymentStatus === "pending"
+              ? `<button class="btn btn-accent btn-pay" data-id="${id}" data-plan="${p.planId}">Pagar con PayPhone</button>`
+              : ""}
+            <a href="propiedad.html?id=${id}" class="btn btn-primary">Ver ficha</a>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      document.querySelectorAll(".btn-pay").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          try {
+            await startPayphoneCheckout({
+              propertyId: btn.dataset.id,
+              planId: btn.dataset.plan || "featured_15",
+              userId: user.uid,
+              email: user.email
+            });
+          } catch (err) {
+            alert(err.message);
+            btn.disabled = false;
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
