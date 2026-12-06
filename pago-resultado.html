@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estado del Pago | Portal Inmobiliario</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .result-box {
+      max-width: 600px;
+      margin: 2rem auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .result-badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-err { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section id="result-card" class="result-box">
+      <h2>Verificando pago con PayPhone...</h2>
+      <p style="color:var(--muted);margin-top:0.5rem;">Por favor espera un momento mientras confirmamos tu transacción.</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { verifyPayphoneReturn } from "./assets/js/payphone-checkout.js";
+
+    const card = document.getElementById("result-card");
+
+    try {
+      const res = await verifyPayphoneReturn();
+
+      if (res.success && res.status === "approved") {
+        card.innerHTML = `
+          <span class="result-badge badge-ok">Pago Aprobado</span>
+          <h1>¡Gracias por tu pago!</h1>
+          <p style="margin:0.75rem 0;">${res.message || "Tu anuncio destacado ha sido registrado y pasó a revisión de moderación."}</p>
+          <div style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.25rem;">
+            <a href="mi-cuenta.html" class="btn btn-primary">Ir a Mi Cuenta</a>
+            ${res.propertyId ? `<a href="propiedad.html?id=${res.propertyId}" class="btn btn-accent">Ver Anuncio</a>` : ""}
+          </div>
+        `;
+      } else {
+        card.innerHTML = `
+          <span class="result-badge badge-err">Pago No Completado</span>
+          <h1>No se pudo confirmar el pago</h1>
+          <p style="margin:0.75rem 0;color:var(--muted);">${res.message || "La transacción fue cancelada o rechazada."}</p>
+          <div style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.25rem;">
+            <a href="mi-cuenta.html" class="btn btn-accent">Reintentar en Mi Cuenta</a>
+            <a href="index.html" class="btn btn-primary">Volver al Inicio</a>
+          </div>
+        `;
+      }
+    } catch (err) {
+      card.innerHTML = `
+        <span class="result-badge badge-err">Error de Verificación</span>
+        <h1>Error al validar el comprobante</h1>
+        <p style="margin:0.75rem 0;color:var(--muted);">${err.message || "Intenta recargar la página o revisa tu estado en Mi Cuenta."}</p>
+        <a href="mi-cuenta.html" class="btn btn-primary" style="margin-top:1rem;">Ir a Mi Cuenta</a>
+      `;
+    }
+  </script>
+</body>
+</html>
