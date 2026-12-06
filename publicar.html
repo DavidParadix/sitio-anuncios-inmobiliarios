@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publicar Anuncio Inmobiliario</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .card-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+    @media (min-width: 768px) { .form-grid-2 { grid-template-columns: repeat(2, 1fr); } .form-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .input, textarea, select { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    .status-msg { margin-top: 1rem; padding: 0.85rem; border-radius: 8px; font-weight: 600; display: none; }
+    .status-ok { background: #dcfce7; color: #166534; display: block; }
+    .status-err { background: #fee2e2; color: #991b1b; display: block; }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width: 820px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h1>Publicar Inmueble</h1>
+      <a href="index.html" class="btn btn-primary">Volver al catálogo</a>
+    </div>
+
+    <!-- Acceso rápido si el usuario no ha iniciado sesión -->
+    <section id="auth-box" class="card-box">
+      <h2>1. Inicia sesión o regístrate para publicar</h2>
+      <div class="form-grid form-grid-2" style="margin-top:0.75rem;">
+        <div>
+          <label for="auth-email">Correo electrónico</label>
+          <input type="email" id="auth-email" class="input" placeholder="correo@ejemplo.com" />
+        </div>
+        <div>
+          <label for="auth-password">Contraseña</label>
+          <input type="password" id="auth-password" class="input" placeholder="Mínimo 6 caracteres" />
+        </div>
+      </div>
+      <div style="display:flex; gap:0.6rem; margin-top:0.9rem;">
+        <button type="button" id="btn-login" class="btn btn-primary">Iniciar sesión</button>
+        <button type="button" id="btn-register" class="btn btn-accent">Crear cuenta</button>
+      </div>
+    </section>
+
+    <section id="publish-box" class="card-box" style="display:none;">
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;">
+        Sesión activa: <strong id="user-email-label"></strong> | <button type="button" id="btn-logout" style="background:none;border:none;color:var(--danger);cursor:pointer;font-weight:600;">Cerrar sesión</button>
+      </p>
+
+      <form id="publish-form" class="form-grid">
+        <div>
+          <label for="plan-select">Plan de publicación (Gratis con moderación o Destacado con PayPhone)</label>
+          <select id="plan-select" required></select>
+          <small id="plan-hint" style="color:var(--muted);"></small>
+        </div>
+
+        <div>
+          <label for="title">Título del anuncio</label>
+          <input type="text" id="title" required placeholder="Ej. Casa esquinera de 2 plantas con patio" />
+        </div>
+
+        <div class="form-grid form-grid-3">
+          <div>
+            <label for="operation">Operación</label>
+            <select id="operation" required>
+              <option value="venta">Venta</option>
+              <option value="alquiler">Alquiler</option>
+            </select>
+          </div>
+          <div>
+            <label for="propertyType">Tipo de inmueble</label>
+            <select id="propertyType" required>
+              <option value="casa">Casa</option>
+              <option value="departamento">Departamento</option>
+              <option value="terreno">Terreno</option>
+              <option value="local">Local comercial</option>
+            </select>
+          </div>
+          <div>
+            <label for="price">Precio (USD)</label>
+            <input type="number" id="price" min="1" step="0.01" required placeholder="85000" />
+          </div>
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div>
+            <label for="city">Ciudad</label>
+            <input type="text" id="city" required placeholder="Ej. Loja" />
+          </div>
+          <div>
+            <label for="sector">Sector / Barrio</label>
+            <input type="text" id="sector" required placeholder="Ej. El Pedestal" />
+          </div>
+        </div>
+
+        <div class="form-grid form-grid-3">
+          <div>
+            <label for="bedrooms">Habitaciones</label>
+            <input type="number" id="bedrooms" min="0" value="3" />
+          </div>
+          <div>
+            <label for="bathrooms">Baños</label>
+            <input type="number" id="bathrooms" min="0" value="2" />
+          </div>
+          <div>
+            <label for="areaM2">Área (m²)</label>
+            <input type="number" id="areaM2" min="0" value="180" />
+          </div>
+        </div>
+
+        <div>
+          <label for="whatsappContact">WhatsApp de contacto (con código de país, ej. 593999999999)</label>
+          <input type="text" id="whatsappContact" required placeholder="593999999999" />
+        </div>
+
+        <div>
+          <label for="description">Descripción detallada</label>
+          <textarea id="description" rows="4" required placeholder="Describe distribución, acabados, servicios básicos, documentos en regla..."></textarea>
+        </div>
+
+        <div>
+          <label for="images">Fotografías del inmueble</label>
+          <input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple required />
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn btn-primary" style="padding:0.85rem;">Enviar anuncio</button>
+      </form>
+
+      <div id="status-msg" class="status-msg"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth, db } from "./assets/js/firebase-config.js";
+    import {
+      onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { publishProperty } from "./assets/js/publish.js";
+
+    const authBox = document.getElementById("auth-box");
+    const publishBox = document.getElementById("publish-box");
+    const userEmailLabel = document.getElementById("user-email-label");
+    const planSelect = document.getElementById("plan-select");
+    const planHint = document.getElementById("plan-hint");
+    const statusMsg = document.getElementById("status-msg");
+    const submitBtn = document.getElementById("btn-submit");
+
+    let plansMap = {};
+
+    async function loadPlans() {
+      const q = query(collection(db, "plans"), where("active", "==", true));
+      const snap = await getDocs(q);
+      planSelect.innerHTML = "";
+      plansMap = {};
+
+      if (snap.empty) {
+        // Fallback si aún no creaste documentos en /plans
+        planSelect.innerHTML = `
+          <option value="free">Básico Gratuito ($0 - 15 días, hasta 4 fotos)</option>
+          <option value="featured_15">Destacado 15 días ($9.99 - Portada, hasta 10 fotos)</option>
+        `;
+        return;
+      }
+
+      snap.forEach((docSnap) => {
+        const p = docSnap.data();
+        plansMap[docSnap.id] = p;
+        const opt = document.createElement("option");
+        opt.value = docSnap.id;
+        opt.textContent = `${p.name} — $${Number(p.price).toFixed(2)} (${p.durationDays} días, máx. ${p.maxPhotos} fotos)`;
+        planSelect.appendChild(opt);
+      });
+      updatePlanHint();
+    }
+
+    function updatePlanHint() {
+      const selected = plansMap[planSelect.value];
+      if (!selected) return;
+      planHint.textContent = Number(selected.price) > 0
+        ? `Al enviar serás redirigido a PayPhone para pagar $${Number(selected.price).toFixed(2)}. Luego pasará a moderación.`
+        : "Publicación gratuita: quedará en revisión de moderación antes de mostrarse al público.";
+    }
+
+    planSelect.addEventListener("change", updatePlanHint);
+    loadPlans();
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authBox.style.display = "none";
+        publishBox.style.display = "block";
+        userEmailLabel.textContent = user.email;
+      } else {
+        authBox.style.display = "block";
+        publishBox.style.display = "none";
+      }
+    });
+
+    document.getElementById("btn-login").addEventListener("click", async () => {
+      try {
+        await signInWithEmailAndPassword(auth, authEmail.value, authPassword.value);
+      } catch (e) { alert(e.message); }
+    });
+
+    document.getElementById("btn-register").addEventListener("click", async () => {
+      try {
+        await createUserWithEmailAndPassword(auth, authEmail.value, authPassword.value);
+      } catch (e) { alert(e.message); }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
+
+    document.getElementById("publish-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusMsg.className = "status-msg";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Procesando...";
+
+      try {
+        const result = await publishProperty({
+          planId: planSelect.value,
+          title: document.getElementById("title").value,
+          operation: document.getElementById("operation").value,
+          propertyType: document.getElementById("propertyType").value,
+          price: document.getElementById("price").value,
+          city: document.getElementById("city").value,
+          sector: document.getElementById("sector").value,
+          bedrooms: document.getElementById("bedrooms").value,
+          bathrooms: document.getElementById("bathrooms").value,
+          areaM2: document.getElementById("areaM2").value,
+          whatsappContact: document.getElementById("whatsappContact").value,
+          description: document.getElementById("description").value
+        }, document.getElementById("images").files);
+
+        if (!result.requiresPayment) {
+          statusMsg.textContent = "Anuncio enviado a moderación correctamente. Puedes revisar su estado en Mi Cuenta.";
+          statusMsg.classList.add("status-ok");
+          e.target.reset();
+        }
+      } catch (err) {
+        statusMsg.textContent = err.message || "Error al publicar el anuncio.";
+        statusMsg.classList.add("status-err");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Enviar anuncio";
+      }
+    });
+  </script>
+</body>
+</html>
