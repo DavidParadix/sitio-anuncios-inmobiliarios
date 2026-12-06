@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moderación de Anuncios | Panel Interno</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .mod-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+    .mod-thumbs { display: flex; gap: 0.5rem; overflow-x: auto; margin: 0.75rem 0; }
+    .mod-thumbs img { width: 110px; height: 85px; object-fit: cover; border-radius: 6px; }
+    .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width: 920px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h1>Moderación de Anuncios Pendientes</h1>
+      <a href="index.html" class="btn btn-primary">Ver catálogo</a>
+    </div>
+
+    <div id="pending-list"><p>Cargando anuncios pendientes de revisión...</p></div>
+  </main>
+
+  <script type="module">
+    import { auth, db } from "./assets/js/firebase-config.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      collection, query, where, getDocs, doc, updateDoc
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const listEl = document.getElementById("pending-list");
+
+    async function renderPending() {
+      const q = query(collection(db, "properties"), where("moderationStatus", "==", "pending"));
+      const snap = await getDocs(q);
+
+      if (snap.empty) {
+        listEl.innerHTML = "<p>No hay anuncios pendientes de moderación en este momento.</p>";
+        return;
+      }
+
+      listEl.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const p = docSnap.data();
+        const id = docSnap.id;
+        const thumbs = (p.images || []).map(u => `<img src="${u}" alt="Foto" loading="lazy">`).join("");
+
+        const card = document.createElement("article");
+        card.className = "mod-card";
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <h3>${p.title} — <span style="color:var(--primary);">$${Number(p.price).toLocaleString("en-US")}</span></h3>
+              <p style="font-size:0.85rem;color:var(--muted);">${p.city} (${p.sector}) • ${p.operation} • ${p.propertyType} • Pago: <strong>${p.paymentStatus}</strong></p>
+            </div>
+            <span style="font-size:0.8rem;color:var(--muted);">ID: ${id}</span>
+          </div>
+
+          <div class="mod-thumbs">${thumbs}</div>
+          <p style="font-size:0.9rem;">${p.description}</p>
+          <p style="font-size:0.85rem;margin-top:0.4rem;">WhatsApp: <strong>${p.whatsappContact}</strong> | Autor: ${p.ownerEmail || p.ownerId}</p>
+
+          <div class="actions">
+            <button class="btn btn-primary btn-approve" data-id="${id}">Aprobar y Publicar</button>
+            <button class="btn" style="background:var(--danger);color:#fff;" data-id="${id}">Rechazar</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      document.querySelectorAll(".btn-approve").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await updateDoc(doc(db, "properties", btn.dataset.id), {
+            moderationStatus: "approved",
+            rejectionReason: ""
+          });
+          renderPending();
+        });
+      });
+
+      document.querySelectorAll("button[data-id]:not(.btn-approve)").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const reason = prompt("Motivo del rechazo (se mostrará al anunciante):") || "No cumple las políticas del portal.";
+          await updateDoc(doc(db, "properties", btn.dataset.id), {
+            moderationStatus: "rejected",
+            rejectionReason: reason
+          });
+          renderPending();
+        });
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        listEl.innerHTML = `<p>Inicia sesión con tu cuenta de moderador en <a href="publicar.html">Publicar Anuncio</a>.</p>`;
+        return;
+      }
+      renderPending();
+    });
+  </script>
+</body>
+</html>
