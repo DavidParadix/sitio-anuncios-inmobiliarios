@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiénes Somos | PortalInmuebles</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    @media (min-width: 768px) {
+      .features-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .feature-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+    }
+    .feature-box h3 {
+      color: var(--primary);
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width: 960px;">
+    <section class="hero-banner">
+      <h1>Quiénes Somos</h1>
+      <p>Conectamos propietarios, corredores y personas que buscan su próximo hogar o inversión inmobiliaria.</p>
+    </section>
+
+    <section class="info-card">
+      <h2 style="color:var(--primary);margin-bottom:0.6rem;">Nuestra misión</h2>
+      <p>
+        En <strong>PortalInmuebles</strong> ofrecemos un espacio ágil, claro y confiable para publicar y explorar propiedades en venta o alquiler. Cada anuncio pasa por un proceso de moderación para mantener información ordenada y de calidad.
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-box">
+          <h3>Moderación de anuncios</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Revisamos cada publicación antes de salir al catálogo para mejorar la confianza entre anunciantes e interesados.</p>
+        </div>
+        <div class="feature-box">
+          <h3>Visibilidad destacada</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Quienes buscan vender o alquilar más rápido pueden destacar sus propiedades en portada mediante PayPhone.</p>
+        </div>
+        <div class="feature-box">
+          <h3>Contacto directo</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Los interesados pueden comunicarse de forma rápida por WhatsApp con los datos de cada publicación.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <a href="publicar.html" class="btn btn-accent">+ Publicar un anuncio</a>
+        <a href="contacto.html" class="btn btn-primary">Ir a contacto</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { renderLayout } from "./assets/js/layout.js";
+    renderLayout("quienes-somos");
+  </script>
+</body>
+</html>
