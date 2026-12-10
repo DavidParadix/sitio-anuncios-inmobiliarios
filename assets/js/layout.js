@@ -8,12 +8,17 @@ export function renderLayout(activePage = "") {
           <span>PortalInmuebles</span>
           <span class="brand-badge">Clasificados</span>
         </a>
-        <nav class="nav-menu" aria-label="Navegación principal">
+
+        <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+          ☰ Menú
+        </button>
+
+        <nav id="nav-menu" class="nav-menu" aria-label="Navegación principal">
           <a href="index.html" class="nav-link ${activePage === "index" ? "active" : ""}">Inicio</a>
           <a href="quienes-somos.html" class="nav-link ${activePage === "quienes-somos" ? "active" : ""}">Quiénes Somos</a>
           <a href="contacto.html" class="nav-link ${activePage === "contacto" ? "active" : ""}">Contacto</a>
           <a href="mi-cuenta.html" class="nav-link ${activePage === "mi-cuenta" ? "active" : ""}">Mi Cuenta</a>
-          <a href="admin-moderacion.html" class="nav-link ${activePage === "admin" ? "active" : ""}">Moderación</a>
+          <a href="admin-moderacion.html" class="nav-link ${activePage === "admin" ? "active" : ""}">🔒</a>
           <a href="publicar.html" class="btn btn-accent">+ Publicar Anuncio</a>
         </nav>
       </div>
@@ -63,4 +68,14 @@ export function renderLayout(activePage = "") {
 
   document.body.insertAdjacentHTML("afterbegin", headerHtml);
   document.body.insertAdjacentHTML("beforeend", footerHtml);
+
+  const toggleBtn = document.getElementById("menu-toggle");
+  const navMenu = document.getElementById("nav-menu");
+
+  if (toggleBtn && navMenu) {
+    toggleBtn.addEventListener("click", () => {
+      const expanded = navMenu.classList.toggle("is-open");
+      toggleBtn.setAttribute("aria-expanded", String(expanded));
+    });
+  }
 }
