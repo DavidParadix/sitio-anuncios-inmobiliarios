@@ -3,37 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clasificados Inmobiliarios | Casas, Terrenos y Departamentos</title>
+  <title>PortalInmuebles | Casas, Terrenos y Departamentos</title>
   <link rel="stylesheet" href="assets/css/styles.css" />
-  <style>
-    .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.9rem 0; }
-    .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-    .brand { font-weight: 800; font-size: 1.15rem; color: var(--primary); text-decoration: none; }
-    .nav-links { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-    .nav-links a { text-decoration: none; color: var(--text); font-size: 0.9rem; font-weight: 600; padding: 0.4rem 0.65rem; border-radius: 6px; }
-    .nav-links a:hover { background: var(--bg); }
-    .filters-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin: 1rem 0 1.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
-    @media (min-width: 768px) { .filters-box { grid-template-columns: repeat(5, 1fr); } }
-    .input { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: #fff; }
-    .whatsapp-float { position: fixed; bottom: 20px; right: 20px; background: #25d366; color: #fff; padding: 0.75rem 1rem; border-radius: 999px; text-decoration: none; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,0.15); z-index: 50; }
-  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a href="index.html" class="brand">PortalInmuebles</a>
-      <nav class="nav-links">
-        <a href="index.html">Inicio</a>
-        <a href="mi-cuenta.html">Mi Cuenta</a>
-        <a href="admin-moderacion.html">Moderación</a>
-        <a href="publicar.html" class="btn btn-accent">+ Publicar Anuncio</a>
-      </nav>
-    </div>
-  </header>
-
   <main class="container">
-    <h1>Encuentra tu próximo inmueble</h1>
-    <p style="color: var(--muted); font-size: 0.92rem;">Anuncios verificados y opciones destacadas en portada.</p>
+    <section class="hero-banner">
+      <h1>Encuentra tu próximo inmueble</h1>
+      <p>Anuncios verificados y opciones destacadas en portada para compra, venta y alquiler.</p>
+    </section>
 
     <form id="filters-form" class="filters-box">
       <select id="filter-operation" class="input">
@@ -50,7 +28,7 @@
         <option value="local">Local comercial</option>
       </select>
 
-      <input type="text" id="filter-city" class="input" placeholder="Ciudad (ej. Loja, Quito)" />
+      <input type="text" id="filter-city" class="input" placeholder="Ciudad (ej. Catamayo, Loja)" />
       <input type="number" id="filter-max-price" class="input" placeholder="Precio máx. USD" min="0" step="100" />
       <button type="submit" class="btn btn-primary">Buscar</button>
     </form>
@@ -58,10 +36,11 @@
     <section id="properties-list" class="properties-grid"></section>
   </main>
 
-  <a href="https://wa.me/593999999999?text=Hola%2C%20necesito%20ayuda%20con%20el%20portal%20inmobiliario" target="_blank" rel="noopener" class="whatsapp-float">WhatsApp</a>
-
   <script type="module">
+    import { renderLayout } from "./assets/js/layout.js";
     import { loadProperties } from "./assets/js/catalog.js";
+
+    renderLayout("index");
 
     const form = document.getElementById("filters-form");
     loadProperties();
