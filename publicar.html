@@ -130,17 +130,22 @@
     </section>
   </main>
 
-  <script type="module">
+  
+ <script type="module">
     import { auth, db } from "./assets/js/firebase-config.js";
     import {
       onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      collection, getDocs, query, where, doc, setDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { publishProperty } from "./assets/js/publish.js";
 
     const authBox = document.getElementById("auth-box");
     const publishBox = document.getElementById("publish-box");
     const userEmailLabel = document.getElementById("user-email-label");
+    const authEmail = document.getElementById("auth-email");
+    const authPassword = document.getElementById("auth-password");
     const planSelect = document.getElementById("plan-select");
     const planHint = document.getElementById("plan-hint");
     const statusMsg = document.getElementById("status-msg");
@@ -149,29 +154,32 @@
     let plansMap = {};
 
     async function loadPlans() {
-      const q = query(collection(db, "plans"), where("active", "==", true));
-      const snap = await getDocs(q);
-      planSelect.innerHTML = "";
-      plansMap = {};
+      try {
+        const q = query(collection(db, "plans"), where("active", "==", true));
+        const snap = await getDocs(q);
+        planSelect.innerHTML = "";
+        plansMap = {};
 
-      if (snap.empty) {
-        // Fallback si aún no creaste documentos en /plans
-        planSelect.innerHTML = `
-          <option value="free">Básico Gratuito ($0 - 15 días, hasta 4 fotos)</option>
-          <option value="featured_15">Destacado 15 días ($9.99 - Portada, hasta 10 fotos)</option>
-        `;
-        return;
+        if (snap.empty) {
+          planSelect.innerHTML = `
+            <option value="free">Básico Gratuito ($0 - 15 días, hasta 4 fotos)</option>
+            <option value="featured_15">Destacado 15 días ($9.99 - Portada, hasta 10 fotos)</option>
+          `;
+          return;
+        }
+
+        snap.forEach((docSnap) => {
+          const p = docSnap.data();
+          plansMap[docSnap.id] = p;
+          const opt = document.createElement("option");
+          opt.value = docSnap.id;
+          opt.textContent = `${p.name} — $${Number(p.price).toFixed(2)} (${p.durationDays} días, máx. ${p.maxPhotos} fotos)`;
+          planSelect.appendChild(opt);
+        });
+        updatePlanHint();
+      } catch (err) {
+        console.error("Error cargando planes:", err);
       }
-
-      snap.forEach((docSnap) => {
-        const p = docSnap.data();
-        plansMap[docSnap.id] = p;
-        const opt = document.createElement("option");
-        opt.value = docSnap.id;
-        opt.textContent = `${p.name} — $${Number(p.price).toFixed(2)} (${p.durationDays} días, máx. ${p.maxPhotos} fotos)`;
-        planSelect.appendChild(opt);
-      });
-      updatePlanHint();
     }
 
     function updatePlanHint() {
@@ -197,15 +205,34 @@
     });
 
     document.getElementById("btn-login").addEventListener("click", async () => {
+      const email = authEmail.value.trim();
+      const pass = authPassword.value;
+      if (!email || !pass) return alert("Ingresa correo y contraseña.");
       try {
-        await signInWithEmailAndPassword(auth, authEmail.value, authPassword.value);
-      } catch (e) { alert(e.message); }
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        console.error(e);
+        alert("Error al iniciar sesión: " + e.message);
+      }
     });
 
     document.getElementById("btn-register").addEventListener("click", async () => {
+      const email = authEmail.value.trim();
+      const pass = authPassword.value;
+      if (!email || pass.length < 6) {
+        return alert("Ingresa un correo válido y una contraseña de al menos 6 caracteres.");
+      }
       try {
-        await createUserWithEmailAndPassword(auth, authEmail.value, authPassword.value);
-      } catch (e) { alert(e.message); }
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          email: cred.user.email,
+          role: "user",
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.error(e);
+        alert("Error al crear cuenta: " + e.message);
+      }
     });
 
     document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
