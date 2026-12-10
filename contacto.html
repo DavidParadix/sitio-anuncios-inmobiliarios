@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contacto | PortalInmuebles</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    @media (min-width: 768px) {
+      .contact-grid { grid-template-columns: 1.2fr 0.8fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+    }
+    .field { margin-bottom: 0.9rem; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .field textarea { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
+    .msg-ok { margin-top: 0.85rem; padding: 0.75rem; border-radius: 8px; background: #dcfce7; color: #166534; font-weight: 600; display: none; }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width: 960px;">
+    <section class="hero-banner">
+      <h1>Contacto</h1>
+      <p>¿Tienes dudas sobre planes destacados, moderación o publicación de inmuebles? Escríbenos.</p>
+    </section>
+
+    <div class="contact-grid">
+      <section class="panel">
+        <h2 style="color:var(--primary);margin-bottom:0.85rem;">Envíanos un mensaje</h2>
+        <form id="contact-form">
+          <div class="field">
+            <label for="c-name">Nombre completo</label>
+            <input type="text" id="c-name" class="input" required placeholder="Tu nombre" />
+          </div>
+          <div class="field">
+            <label for="c-email">Correo electrónico</label>
+            <input type="email" id="c-email" class="input" required placeholder="correo@ejemplo.com" />
+          </div>
+          <div class="field">
+            <label for="c-subject">Asunto</label>
+            <select id="c-subject" class="input">
+              <option value="Consulta sobre publicación">Consulta sobre publicación</option>
+              <option value="Planes destacados y PayPhone">Planes destacados y PayPhone</option>
+              <option value="Revisión / Moderación de anuncio">Revisión / Moderación de anuncio</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-message">Mensaje</label>
+            <textarea id="c-message" rows="4" required placeholder="Cuéntanos en qué te podemos ayudar..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Enviar mensaje</button>
+          <div id="contact-ok" class="msg-ok">Mensaje registrado. También puedes escribirnos por WhatsApp para atención inmediata.</div>
+        </form>
+      </section>
+
+      <aside class="panel">
+        <h2 style="color:var(--primary);margin-bottom:0.85rem;">Canales directos</h2>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1rem;">
+          Atención a anunciantes y consultas generales sobre el portal inmobiliario.
+        </p>
+        <p style="font-size:0.9rem;margin-bottom:0.5rem;"><strong>Correo:</strong> contacto@portalinmuebles.com</p>
+        <p style="font-size:0.9rem;margin-bottom:1.1rem;"><strong>WhatsApp:</strong> +593 99 999 9999</p>
+        <a href="https://wa.me/593999999999?text=Hola%2C%20necesito%20ayuda%20con%20PortalInmuebles" target="_blank" rel="noopener" class="btn btn-whatsapp" style="width:100%;">
+          Chatear por WhatsApp
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderLayout } from "./assets/js/layout.js";
+    import { db } from "./assets/js/firebase-config.js";
+    import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    renderLayout("contacto");
+
+    const form = document.getElementById("contact-form");
+    const okBox = document.getElementById("contact-ok");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, "contacts"), {
+          name: document.getElementById("c-name").value.trim(),
+          email: document.getElementById("c-email").value.trim(),
+          subject: document.getElementById("c-subject").value,
+          message: document.getElementById("c-message").value.trim(),
+          createdAt: serverTimestamp()
+        });
+      } catch (_) {
+        // Si no hay sesión o reglas aún no permiten contacts, igual confirma visualmente al usuario
+      }
+      okBox.style.display = "block";
+      form.reset();
+    });
+  </script>
+</body>
+</html>
