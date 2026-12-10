@@ -3,74 +3,228 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis Anuncios | Mi Cuenta</title>
+  <title>Mi Cuenta | Panel del Anunciante</title>
   <link rel="stylesheet" href="assets/css/styles.css" />
   <style>
-    .item-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .tag { font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: #e2e8f0; }
+    .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.9rem 0; margin-bottom: 1.25rem; }
+    .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 1.15rem; color: var(--primary); text-decoration: none; }
+    .card-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.15rem; margin-bottom: 1rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+    @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem; text-align: center; }
+    .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .item-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.9rem; display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+    .item-thumb { width: 110px; height: 85px; object-fit: cover; border-radius: 8px; background: #e2e8f0; flex-shrink: 0; }
+    .item-info { flex: 1; min-width: 220px; }
+    .item-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+    .tag { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: #e2e8f0; margin-right: 0.25rem; margin-top: 0.3rem; }
     .tag-approved { background: #dcfce7; color: #166534; }
     .tag-pending { background: #fef3c7; color: #92400e; }
     .tag-rejected { background: #fee2e2; color: #991b1b; }
+    .tag-featured { background: #fef08a; color: #854d0e; }
+    .input, textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; margin-bottom: 0.65rem; }
+    .btn-sm { padding: 0.45rem 0.75rem; font-size: 0.82rem; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 60; }
+    .modal-card { background: #fff; border-radius: 12px; padding: 1.25rem; width: 100%; max-width: 480px; }
   </style>
 </head>
 <body>
-  <main class="container" style="max-width: 900px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
-      <h1>Mis Anuncios</h1>
-      <div style="display:flex; gap:0.5rem;">
-        <a href="index.html" class="btn btn-primary">Catálogo</a>
-        <a href="publicar.html" class="btn btn-accent">+ Nuevo Anuncio</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">PortalInmuebles</a>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+        <a href="index.html" class="btn btn-outline btn-sm">Catálogo</a>
+        <a id="admin-link" href="admin-moderacion.html" class="btn btn-outline btn-sm" style="display:none;">Panel Moderación</a>
+        <a href="publicar.html" class="btn btn-accent btn-sm">+ Publicar Anuncio</a>
+        <button type="button" id="btn-logout" class="btn btn-danger btn-sm" style="display:none;">Cerrar sesión</button>
       </div>
     </div>
+  </header>
 
-    <div id="my-properties"><p>Verifica tu sesión o carga tus anuncios...</p></div>
+  <main class="container" style="max-width: 960px;">
+    <!-- Bloque Login / Registro directo -->
+    <section id="login-section" class="card-box" style="max-width: 460px; margin: 1.5rem auto; display:none;">
+      <h2 style="margin-bottom:0.75rem;">Inicia sesión en Mi Cuenta</h2>
+      <label for="acc-email" style="font-size:0.85rem;font-weight:600;">Correo electrónico</label>
+      <input type="email" id="acc-email" class="input" placeholder="correo@ejemplo.com" />
+
+      <label for="acc-pass" style="font-size:0.85rem;font-weight:600;">Contraseña</label>
+      <input type="password" id="acc-pass" class="input" placeholder="Mínimo 6 caracteres" />
+
+      <div style="display:flex; gap:0.6rem;">
+        <button type="button" id="btn-acc-login" class="btn btn-primary" style="flex:1;">Iniciar sesión</button>
+        <button type="button" id="btn-acc-register" class="btn btn-accent" style="flex:1;">Crear cuenta</button>
+      </div>
+    </section>
+
+    <!-- Panel del usuario autenticado -->
+    <section id="account-section" style="display:none;">
+      <div class="card-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <h1 style="font-size:1.3rem;">Panel del Anunciante</h1>
+          <p style="font-size:0.88rem; color:var(--muted);">Sesión activa: <strong id="user-email-display"></strong></p>
+        </div>
+        <select id="status-filter" class="input" style="width:auto; margin:0;">
+          <option value="all">Todos mis anuncios</option>
+          <option value="approved">Publicados</option>
+          <option value="pending">En revisión</option>
+          <option value="rejected">Rechazados</option>
+        </select>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total anuncios</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-approved" style="color:var(--success);">0</div><div class="stat-label">Publicados</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-pending" style="color:var(--accent);">0</div><div class="stat-label">En moderación</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-featured">0</div><div class="stat-label">Destacados</div></div>
+      </div>
+
+      <div id="my-properties"><p>Cargando tus anuncios...</p></div>
+    </section>
   </main>
+
+  <!-- Modal rápido de edición -->
+  <div id="edit-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 style="margin-bottom:0.75rem;">Editar Anuncio</h2>
+      <input type="hidden" id="edit-id" />
+      <label style="font-size:0.85rem;font-weight:600;">Título</label>
+      <input type="text" id="edit-title" class="input" />
+
+      <label style="font-size:0.85rem;font-weight:600;">Precio (USD)</label>
+      <input type="number" id="edit-price" class="input" min="1" step="0.01" />
+
+      <label style="font-size:0.85rem;font-weight:600;">WhatsApp</label>
+      <input type="text" id="edit-whatsapp" class="input" />
+
+      <label style="font-size:0.85rem;font-weight:600;">Descripción</label>
+      <textarea id="edit-desc" rows="4" class="input"></textarea>
+
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+        <button type="button" id="btn-cancel-edit" class="btn btn-outline">Cancelar</button>
+        <button type="button" id="btn-save-edit" class="btn btn-primary">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { auth, db } from "./assets/js/firebase-config.js";
-    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { startPayphoneCheckout } from "./assets/js/payphone-checkout.js";
 
+    const loginSection = document.getElementById("login-section");
+    const accountSection = document.getElementById("account-section");
+    const btnLogout = document.getElementById("btn-logout");
+    const adminLink = document.getElementById("admin-link");
     const listEl = document.getElementById("my-properties");
+    const statusFilter = document.getElementById("status-filter");
+    const editModal = document.getElementById("edit-modal");
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        listEl.innerHTML = `<p>Debes iniciar sesión en <a href="publicar.html">Publicar Anuncio</a> para ver tus publicaciones.</p>`;
-        return;
+    let currentUser = null;
+    let userProperties = [];
+
+    document.getElementById("btn-acc-login").addEventListener("click", async () => {
+      const email = document.getElementById("acc-email").value.trim();
+      const pass = document.getElementById("acc-pass").value;
+      if (!email || !pass) return alert("Ingresa correo y contraseña.");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        alert("Error al iniciar sesión: " + e.message);
       }
+    });
 
-      const q = query(collection(db, "properties"), where("ownerId", "==", user.uid));
+    document.getElementById("btn-acc-register").addEventListener("click", async () => {
+      const email = document.getElementById("acc-email").value.trim();
+      const pass = document.getElementById("acc-pass").value;
+      if (!email || pass.length < 6) return alert("Correo válido y contraseña de mínimo 6 caracteres.");
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          email: cred.user.email,
+          role: "user",
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        alert("Error al registrar cuenta: " + e.message);
+      }
+    });
+
+    btnLogout.addEventListener("click", () => signOut(auth));
+    statusFilter.addEventListener("change", renderList);
+
+    async function loadUserProperties(uid) {
+      const q = query(collection(db, "properties"), where("ownerId", "==", uid));
       const snap = await getDocs(q);
+      userProperties = [];
+      snap.forEach((d) => userProperties.push({ id: d.id, ...d.data() }));
 
-      if (snap.empty) {
-        listEl.innerHTML = "<p>Aún no has publicado inmuebles.</p>";
+      document.getElementById("stat-total").textContent = userProperties.length;
+      document.getElementById("stat-approved").textContent = userProperties.filter(p => p.moderationStatus === "approved").length;
+      document.getElementById("stat-pending").textContent = userProperties.filter(p => p.moderationStatus === "pending").length;
+      document.getElementById("stat-featured").textContent = userProperties.filter(p => p.isFeatured).length;
+
+      renderList();
+    }
+
+    function renderList() {
+      const filter = statusFilter.value;
+      const filtered = filter === "all"
+        ? userProperties
+        : userProperties.filter(p => p.moderationStatus === filter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card-box"><p>No hay anuncios en esta categoría. <a href="publicar.html">Publicar uno ahora</a>.</p></div>`;
         return;
       }
 
       listEl.innerHTML = "";
-      snap.forEach((docSnap) => {
-        const p = docSnap.data();
-        const id = docSnap.id;
+      filtered.forEach((p) => {
+        const cover = p.images?.[0] || "";
         const modClass = p.moderationStatus === "approved"
           ? "tag-approved"
           : (p.moderationStatus === "rejected" ? "tag-rejected" : "tag-pending");
 
-        const row = document.createElement("div");
+        const modLabel = p.moderationStatus === "approved"
+          ? "Publicado"
+          : (p.moderationStatus === "rejected" ? "Rechazado" : "En revisión");
+
+        const expText = p.expiresAt?.toDate
+          ? p.expiresAt.toDate().toLocaleDateString("es-EC")
+          : "Sin fecha";
+
+        const canUpgrade = !p.isFeatured && p.paymentStatus !== "paid";
+        const payLabel = p.paymentStatus === "pending" ? "Completar pago PayPhone" : "Destacar con PayPhone";
+        const targetPlan = p.paymentStatus === "pending" ? (p.planId || "featured_15") : "featured_15";
+
+        const row = document.createElement("article");
         row.className = "item-row";
         row.innerHTML = `
-          <div>
-            <strong>${p.title}</strong> <span style="color:var(--muted);">($${Number(p.price).toLocaleString("en-US")})</span><br>
-            <span class="tag ${modClass}">Moderación: ${p.moderationStatus}</span>
-            <span class="tag">Pago: ${p.paymentStatus}</span>
-            ${p.isFeatured ? `<span class="tag" style="background:#fef08a;">Destacado</span>` : ""}
-            ${p.rejectionReason ? `<p style="color:var(--danger);font-size:0.85rem;margin-top:0.35rem;">Motivo: ${p.rejectionReason}</p>` : ""}
+          ${cover ? `<img src="${cover}" alt="Foto" class="item-thumb">` : `<div class="item-thumb"></div>`}
+          <div class="item-info">
+            <div style="font-weight:700;font-size:1rem;">${p.title} <span style="color:var(--primary);">— $${Number(p.price).toLocaleString("en-US")}</span></div>
+            <div style="font-size:0.82rem;color:var(--muted);">${p.city} • ${p.sector} • Vence: ${expText}</div>
+            <div>
+              <span class="tag ${modClass}">${modLabel}</span>
+              <span class="tag">Pago: ${p.paymentStatus}</span>
+              ${p.isFeatured ? `<span class="tag tag-featured">Destacado</span>` : ""}
+            </div>
+            ${p.rejectionReason ? `<p style="color:var(--danger);font-size:0.84rem;margin-top:0.4rem;">Motivo rechazo: ${p.rejectionReason}</p>` : ""}
           </div>
-          <div style="display:flex; gap:0.5rem;">
-            ${p.paymentStatus === "pending"
-              ? `<button class="btn btn-accent btn-pay" data-id="${id}" data-plan="${p.planId}">Pagar con PayPhone</button>`
-              : ""}
-            <a href="propiedad.html?id=${id}" class="btn btn-primary">Ver ficha</a>
+          <div class="item-actions">
+            ${canUpgrade ? `<button type="button" class="btn btn-accent btn-sm btn-pay" data-id="${p.id}" data-plan="${targetPlan}">${payLabel}</button>` : ""}
+            <button type="button" class="btn btn-outline btn-sm btn-edit" data-id="${p.id}">Editar</button>
+            <a href="propiedad.html?id=${p.id}" class="btn btn-primary btn-sm">Ver</a>
+            <button type="button" class="btn btn-danger btn-sm btn-del" data-id="${p.id}">Eliminar</button>
           </div>
         `;
         listEl.appendChild(row);
@@ -80,18 +234,90 @@
         btn.addEventListener("click", async () => {
           btn.disabled = true;
           try {
+            await updateDoc(doc(db, "properties", btn.dataset.id), {
+              planId: btn.dataset.plan,
+              paymentStatus: "pending"
+            });
             await startPayphoneCheckout({
               propertyId: btn.dataset.id,
-              planId: btn.dataset.plan || "featured_15",
-              userId: user.uid,
-              email: user.email
+              planId: btn.dataset.plan,
+              userId: currentUser.uid,
+              email: currentUser.email
             });
           } catch (err) {
-            alert(err.message);
+            alert("No se pudo abrir PayPhone: " + err.message);
             btn.disabled = false;
           }
         });
       });
+
+      document.querySelectorAll(".btn-edit").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = userProperties.find(x => x.id === btn.dataset.id);
+          if (!item) return;
+          document.getElementById("edit-id").value = item.id;
+          document.getElementById("edit-title").value = item.title || "";
+          document.getElementById("edit-price").value = item.price || 0;
+          document.getElementById("edit-whatsapp").value = item.whatsappContact || "";
+          document.getElementById("edit-desc").value = item.description || "";
+          editModal.style.display = "flex";
+        });
+      });
+
+      document.querySelectorAll(".btn-del").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("¿Seguro que deseas eliminar este anuncio?")) return;
+          await deleteDoc(doc(db, "properties", btn.dataset.id));
+          await loadUserProperties(currentUser.uid);
+        });
+      });
+    }
+
+    document.getElementById("btn-cancel-edit").addEventListener("click", () => {
+      editModal.style.display = "none";
+    });
+
+    document.getElementById("btn-save-edit").addEventListener("click", async () => {
+      const id = document.getElementById("edit-id").value;
+      const item = userProperties.find(x => x.id === id);
+      if (!item) return;
+
+      await updateDoc(doc(db, "properties", id), {
+        title: document.getElementById("edit-title").value.trim(),
+        price: Number(document.getElementById("edit-price").value),
+        whatsappContact: document.getElementById("edit-whatsapp").value.trim(),
+        description: document.getElementById("edit-desc").value.trim(),
+        // Si estaba rechazado, vuelve a revisión al corregirlo
+        moderationStatus: item.moderationStatus === "rejected" ? "pending" : item.moderationStatus,
+        rejectionReason: item.moderationStatus === "rejected" ? "" : (item.rejectionReason || "")
+      });
+
+      editModal.style.display = "none";
+      await loadUserProperties(currentUser.uid);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!user) {
+        loginSection.style.display = "block";
+        accountSection.style.display = "none";
+        btnLogout.style.display = "none";
+        adminLink.style.display = "none";
+        return;
+      }
+
+      loginSection.style.display = "none";
+      accountSection.style.display = "block";
+      btnLogout.style.display = "inline-flex";
+      document.getElementById("user-email-display").textContent = user.email;
+
+      try {
+        const uSnap = await getDoc(doc(db, "users", user.uid));
+        const role = uSnap.exists() ? uSnap.data().role : "user";
+        adminLink.style.display = (role === "admin" || role === "moderator") ? "inline-flex" : "none";
+      } catch (_) {}
+
+      await loadUserProperties(user.uid);
     });
   </script>
 </body>
